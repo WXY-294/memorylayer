@@ -30,7 +30,7 @@ import java.util.Set;
 /**
  * 自测套件。
  *
- * <p>刻意不引入 JUnit —— 保持「克隆下来就能编译运行」这一主张。
+ * <p>刻意不引入 JUnit —— 从克隆到运行只有一步。
  */
 public final class SelfTest {
 

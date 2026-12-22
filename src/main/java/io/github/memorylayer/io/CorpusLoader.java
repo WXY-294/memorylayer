@@ -15,8 +15,8 @@ import java.util.List;
 /**
  * 时序语料加载器。
  *
- * <p>语料用 TSV 格式（竖线分隔），不引入 JSON 依赖 —— 与本项目「零第三方依赖」
- * 的一贯做法一致。
+ * <p>语料用 TSV 格式（竖线分隔）—— 零解析成本，支持注释，
+ * 还能直接粘进表格工具编辑。
  */
 public final class CorpusLoader {
 

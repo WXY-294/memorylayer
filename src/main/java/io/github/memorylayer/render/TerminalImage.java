@@ -17,7 +17,7 @@ import java.util.List;
  * <p>用于给 README 提供首屏展示图。渲染的是<b>真实运行输出</b>，
  * 因此图上的数字永远和仓库里的评测集一致。
  *
- * <p>只依赖 JDK 的 {@code java.desktop}，与项目「零第三方依赖」的主张一致。
+ * <p>只依赖 JDK 自带的 {@code java.desktop}，不需要用户额外安装任何工具。
  */
 public final class TerminalImage {
 

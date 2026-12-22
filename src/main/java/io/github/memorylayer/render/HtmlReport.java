@@ -116,7 +116,7 @@ public final class HtmlReport {
         sb.append("  </ul>\n</section>\n");
 
         sb.append("</main>\n");
-        sb.append("<footer>\n  <p>由 <strong>MemoryLayer</strong> 生成 · 纯 Java 零依赖实现</p>\n</footer>\n");
+        sb.append("<footer>\n  <p>由 <strong>MemoryLayer</strong> 生成</p>\n</footer>\n");
         sb.append("</body>\n</html>\n");
         return sb.toString();
     }

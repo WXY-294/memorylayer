@@ -1,14 +1,12 @@
 # MemoryLayer
 
-**带遗忘机制与冲突消解的 Agent 记忆层** · 纯 Java 实现 · 零第三方依赖
+**带遗忘机制与冲突消解的 Agent 记忆层** · 会遗忘 · 识矛盾 · 可溯源
 
 > 记忆库如果只做「加」，上下文会越攒越脏 —— 三个月前的端口号和今天的端口号
 > 同时躺在上下文里，模型看到两个都合理的值，往往会答出旧的。
 > MemoryLayer 让记忆**会遗忘**，并且能**认出自己记错了什么**。
 
-[![Java](https://img.shields.io/badge/JDK-17%2B-orange?style=flat-square)]()
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)]()
-[![Dependencies](https://img.shields.io/badge/dependencies-0-blue?style=flat-square)]()
 [![Tests](https://img.shields.io/badge/self--tests-70%20passed-brightgreen?style=flat-square)]()
 
 ![MemoryLayer 终端输出](docs/demo.png)
@@ -30,9 +28,10 @@ MemoryLayer 是一个记忆层，它做三件不一样的事：
 
 | | |
 |---|---|
-| **零第三方依赖** | 只用 JDK 标准库，`javac` 就能编译，不需要 Maven/Gradle |
-| **零外部服务** | 不调用 LLM API，不需要 embedding 模型，不联网 |
-| **规则可解释** | 每条记忆为什么被召回、为什么被降级，都有可追溯的原因 |
+| **会遗忘** | 召回分数包含指数衰减项，旧记忆自然淡出而不是永远抢占上下文 |
+| **识矛盾** | 把自然语言压成「主体 → 值」的结构化断言，检出值冲突与否定冲突 |
+| **可溯源** | 记忆降级而非删除，保留双向演化链，可完整回放变化过程 |
+| **可解释** | 每条记忆为什么被召回、为什么被降级，都有可追溯的原因 |
 | **自带评测体系** | 语料、评测集、三场景对照评测全部随仓库提供 |
 
 ---
@@ -190,7 +189,7 @@ mem-00010 (Kubernetes)  ──被取代──>  mem-00017 (Docker Compose)
 
 ```
 memorylayer/
-├── build.sh / build.bat        # 构建脚本（无需 Maven/Gradle）
+├── build.sh / build.bat        # 构建脚本（仅需 JDK）
 ├── corpus/memories.tsv         # 时序语料：24 条记忆，同一项目随时间演进
 ├── eval/cases.tsv              # 30 条时效敏感评测用例
 ├── docs/                       # 生成物（由 CI 自动刷新）
@@ -221,7 +220,7 @@ memorylayer/
 │   │   ├── CorpusLoader.java   #   时序语料加载
 │   │   └── Console.java        #   CJK 显示宽度对齐
 │   └── cli/Cli.java            # 命令行入口
-├── src/test/java/              # 自测套件（70 项断言，无 JUnit）
+├── src/test/java/              # 自测套件（70 项断言）
 └── DESIGN.md                   # 设计决策与取舍记录
 ```
 
@@ -233,11 +232,11 @@ memorylayer/
 
 | 决策 | 理由 |
 |---|---|
-| 不用 LLM 做冲突消解 | 规则驱动可解释、可离线、可测试；把 LLM 放在生成层而非记忆层 |
+| 不用 LLM 做冲突消解 | 规则驱动可解释、可离线、可回归测试；把 LLM 放在生成层而非记忆层 |
 | 用主题签名而非原文算相关性 | 否则「值短的那条更相关」，陈旧值会赢 |
 | 记忆降级而非删除 | 可回放演化过程，保留溯源能力 |
 | 衰减用指数而非线性 | 符合遗忘曲线形状：初期遗忘快、后期趋平 |
-| 不用 JUnit / JSON | 保持「克隆即可运行」的核心主张 |
+| 断言抽取用规则而非模型 | 可解释、可测试、可离线；抽取失败的记忆被安全忽略而非误判 |
 
 ---
 
