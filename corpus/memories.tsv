@@ -1,0 +1,34 @@
+# MemoryLayer 时序语料
+#
+# 格式: id | 日期 | 类型 | 重要度 | 内容 | 来源
+#
+# 这批记忆按时间顺序描述同一个项目在不同阶段的状态。
+# 其中若干条会与更早的记忆构成「值冲突」或「否定冲突」——
+# 正是记忆系统必须能识别并裁决的情形。
+#
+# 类型: FACT 事实 / ATTRIBUTE 实体属性 / PREFERENCE 偏好 / PROCEDURE 步骤 / INSTRUCTION 指令
+
+m001 | 2026-01-05 | ATTRIBUTE | 0.35 | 数据库端口是 5432 | infra.md
+m002 | 2026-01-05 | ATTRIBUTE | 0.35 | 数据库版本是 14.2 | infra.md
+m003 | 2026-01-12 | ATTRIBUTE | 0.35 | API 端口是 8080 | api.md
+m004 | 2026-01-12 | ATTRIBUTE | 0.40 | 部署方式是 "Docker Compose" | deploy.md
+m005 | 2026-01-20 | ATTRIBUTE | 0.35 | 缓存服务是 "Redis 7" | infra.md
+m006 | 2026-01-28 | PREFERENCE | 0.80 | 用户偏好回答使用中文 | profile.md
+m007 | 2026-02-03 | ATTRIBUTE | 0.35 | 数据库端口是 5433 | infra.md
+m008 | 2026-02-03 | PROCEDURE | 0.50 | 数据库迁移步骤是先停机再导数据 | runbook.md
+m009 | 2026-02-15 | ATTRIBUTE | 0.35 | API 端口是 9090 | api.md
+m010 | 2026-02-28 | ATTRIBUTE | 0.40 | 部署方式是 "Kubernetes" | deploy.md
+m011 | 2026-03-10 | ATTRIBUTE | 0.30 | 消息队列是 "Kafka 3" | infra.md
+m012 | 2026-03-22 | ATTRIBUTE | 0.30 | 前端框架是 "Vue 3" | web.md
+m013 | 2026-04-05 | ATTRIBUTE | 0.35 | 数据库版本是 15.3 | infra.md
+m014 | 2026-04-05 | ATTRIBUTE | 0.40 | 部署方式是 "Kubernetes" | deploy.md
+m015 | 2026-04-18 | INSTRUCTION | 0.90 | 提交信息必须使用中文 | guideline.md
+m016 | 2026-04-25 | ATTRIBUTE | 0.35 | 数据库端口不再使用 5432 | infra.md
+m017 | 2026-05-08 | ATTRIBUTE | 0.40 | 部署方式是 "Docker Compose" | deploy.md
+m018 | 2026-05-20 | PROCEDURE | 0.50 | 缓存清理步骤是先停止服务再执行命令 | runbook.md
+m019 | 2026-06-01 | ATTRIBUTE | 0.30 | 前端框架是 "React 18" | web.md
+m020 | 2026-06-15 | PREFERENCE | 0.75 | 用户偏好代码注释使用中文 | profile.md
+m021 | 2026-07-01 | ATTRIBUTE | 0.35 | 数据库版本是 16.1 | infra.md
+m022 | 2026-07-10 | ATTRIBUTE | 0.35 | API 端口是 8080 | api.md
+m023 | 2026-07-20 | ATTRIBUTE | 0.30 | 消息队列是 "Kafka 4" | infra.md
+m024 | 2026-08-01 | ATTRIBUTE | 0.40 | 部署方式是 "Docker Swarm" | deploy.md
