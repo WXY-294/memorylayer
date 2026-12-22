@@ -1,0 +1,70 @@
+name: Deploy Report to Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'src/**'
+      - 'corpus/**'
+      - 'eval/**'
+      - 'build.sh'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Regenerate report
+        run: |
+          java -jar build/memorylayer.jar eval \
+            --corpus ./corpus/memories.tsv \
+            --eval ./eval/cases.tsv \
+            --html docs/report.html
+
+      - name: Regenerate demo image
+        run: |
+          java -Djava.awt.headless=true -jar build/memorylayer.jar demo \
+            --corpus ./corpus/memories.tsv \
+            --eval ./eval/cases.tsv \
+            --png docs/demo.png \
+            --title "MemoryLayer — 记忆系统评测"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
