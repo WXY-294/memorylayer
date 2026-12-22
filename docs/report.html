@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemoryLayer 评测报告</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --good: #3fb950;
+  --warn: #d29922;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+.hero {
+  padding: 48px 32px 36px; border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+}
+.badge {
+  display: inline-block; padding: 3px 12px; border: 1px solid var(--border);
+  border-radius: 999px; font-size: 13px; color: var(--accent); margin-bottom: 14px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: .2px; }
+.subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+main { max-width: 1080px; margin: 0 auto; padding: 28px 32px 56px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 22px 24px; margin-bottom: 22px;
+}
+.card h2 { margin: 0 0 16px; font-size: 18px; }
+.meta-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.meta-item {
+  background: #0d1117; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 12px; font-size: 13px; color: var(--muted);
+}
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 13px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+tbody tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums;
+         font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+td.good { color: var(--good); font-weight: 600; }
+td.label { font-weight: 600; }
+td.bar { color: var(--warn); font-family: ui-monospace, monospace; }
+.note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.scenarios, .conflicts { margin: 0; padding-left: 22px; }
+.scenarios li, .conflicts li { margin-bottom: 10px; }
+.tag {
+  display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 4px;
+  background: #0d1117; border: 1px solid var(--border);
+  color: var(--warn); font-size: 11px; font-family: ui-monospace, monospace;
+}
+footer { border-top: 1px solid var(--border); padding: 22px 32px;
+         text-align: center; color: var(--muted); font-size: 13px; }
+footer strong { color: var(--accent); }
+@media (max-width: 720px) {
+  main { padding: 20px 16px 40px; }
+  .hero { padding: 34px 18px 26px; }
+  .hero h1 { font-size: 23px; }
+  table { font-size: 12px; }
+  th, td { padding: 8px 6px; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="badge">MemoryLayer</div>
+  <h1>MemoryLayer 评测报告</h1>
+  <p class="subtitle">带遗忘机制与冲突消解的 Agent 记忆层</p>
+</header>
+<main>
+<section class="card">
+  <h2>评测配置</h2>
+  <div class="meta-grid">
+    <div class="meta-item">语料：24 条记忆</div>
+    <div class="meta-item">评测用例：30 条</div>
+    <div class="meta-item">半衰期：30 天</div>
+    <div class="meta-item">裁决策略：SCORE</div>
+  </div>
+</section>
+<section class="card">
+  <h2>三场景对照评测</h2>
+  <table>
+    <thead>
+      <tr><th>场景</th><th>陈旧回答率</th><th>准确率</th><th>Top1 准确率</th><th>冲突检出率</th><th>裁决准确率</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="label">基线 · 仅按重要度排序</td><td class="num good">0.433</td><td class="num">0.567</td><td class="num">0.567</td><td class="num">100.0%</td><td class="num">—</td></tr>
+      <tr><td class="label">仅衰减 · 指数衰减排序</td><td class="num good">0.000</td><td class="num good">1.000</td><td class="num good">1.000</td><td class="num">100.0%</td><td class="num">—</td></tr>
+      <tr><td class="label">完整系统 · 衰减 + 冲突裁决</td><td class="num good">0.000</td><td class="num good">1.000</td><td class="num good">1.000</td><td class="num">91.7%</td><td class="num">100.0%</td></tr>
+    </tbody>
+  </table>
+  <p class="note">「陈旧回答率」比例越高，说明 Agent 越容易说出过期的信息；「冲突检出率」是植入矛盾中被检出的比例；「裁决准确率」是自动裁决中保住正确一方的比例。</p>
+</section>
+<section class="card">
+  <h2>场景说明</h2>
+  <ul class="scenarios">
+    <li><strong>基线 · 仅按重要度排序</strong> —— recency 权重置零，模拟没有遗忘机制的记忆库</li>
+    <li><strong>仅衰减 · 指数衰减排序</strong> —— 不做写入时裁决，只靠时间衰减在召回时排序</li>
+    <li><strong>完整系统 · 衰减 + 冲突裁决</strong> —— 写入时检测矛盾并自动裁决，召回时再叠加衰减</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>分类别陈旧回答率（完整系统）</h2>
+  <table>
+    <thead>
+      <tr><th>类别</th><th>陈旧回答率</th><th>示意</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="label">单调演进</td><td class="num">0.0%</td><td class="bar"></td></tr>
+      <tr><td class="label">反复切换</td><td class="num">0.0%</td><td class="bar"></td></tr>
+      <tr><td class="label">稳定事实</td><td class="num">0.0%</td><td class="bar"></td></tr>
+      <tr><td class="label">偏好指令</td><td class="num">0.0%</td><td class="bar"></td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>检出的冲突</h2>
+  <p class="note">共 18 处。</p>
+  <ul class="conflicts">
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：数据库端口 = 5432  vs  数据库端口 = 5433</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：api端口 = 8080  vs  api端口 = 9090</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：部署方式 = docker compose  vs  部署方式 = kubernetes</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：数据库版本 = 14.2  vs  数据库版本 = 15.3</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：部署方式 = docker compose  vs  部署方式 = kubernetes</li>
+    <li><span class="tag">NEGATION</span>否定冲突：数据库端口 = 5432  vs  数据库端口 = 5432（否定）</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：数据库端口 = 5433  vs  数据库端口 = 5432（否定）</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：部署方式 = kubernetes  vs  部署方式 = docker compose</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：部署方式 = kubernetes  vs  部署方式 = docker compose</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：前端框架 = vue 3  vs  前端框架 = react 18</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：数据库版本 = 14.2  vs  数据库版本 = 16.1</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：数据库版本 = 15.3  vs  数据库版本 = 16.1</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：api端口 = 9090  vs  api端口 = 8080</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：消息队列 = kafka 3  vs  消息队列 = kafka 4</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：部署方式 = docker compose  vs  部署方式 = docker swarm</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：部署方式 = kubernetes  vs  部署方式 = docker swarm</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：部署方式 = kubernetes  vs  部署方式 = docker swarm</li>
+    <li><span class="tag">VALUE_MISMATCH</span>值冲突：部署方式 = docker compose  vs  部署方式 = docker swarm</li>
+  </ul>
+</section>
+</main>
+<footer>
+  <p>由 <strong>MemoryLayer</strong> 生成 · 纯 Java 零依赖实现</p>
+</footer>
+</body>
+</html>
