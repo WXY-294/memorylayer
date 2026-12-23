@@ -13,6 +13,8 @@
 
 ![MemoryLayer 终端输出](docs/demo.png)
 
+[在线报告](https://wxy-294.github.io/memorylayer/)
+
 ---
 
 ## 这是什么
